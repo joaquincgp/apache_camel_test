@@ -1,3 +1,4 @@
+
 // java
 import org.apache.camel.builder.RouteBuilder;
 import org.apache.camel.main.Main;
@@ -11,17 +12,17 @@ public class FileTransferRoute extends RouteBuilder {
 
     @Override
     public void configure() throws Exception {
-        from("file:/Users/joaquinchacon/Documents/IntegracionSistemas/camel-lab/input?noop=true")
+        from("file:input?noop=true")
                 .filter(header("CamelFileName").endsWith(".csv"))
                 .filter(header("CamelFileName").contains("ventas"))
-                .filter(header("CamelFileLastModified").isGreaterThanOrEqualTo(simple("${date:now:yyyyMMdd000000000}")))
+                .filter(simple("${date:header.CamelFileLastModified:yyyyMMdd} >= ${date:now:yyyyMMdd}"))
                 .log("Procesando archivo: ${file:name} | Fecha y hora: ${date:now:dd-MM-yyyy HH:mm:ss} ")
                 .convertBodyTo(String.class)
                 .transform().simple("${body.toUpperCase()}")
-                .to("file:/Users/joaquinchacon/Documents/IntegracionSistemas/camel-lab/output");
+                .to("file:output");
 
-        from("file:/Users/joaquinchacon/Documents/IntegracionSistemas/camel-lab/output")
+        from("file:output")
                 .log("Archivando archivo: ${file:name}")
-                .to("file:/Users/joaquinchacon/Documents/IntegracionSistemas/camel-lab/archived");
+                .to("file:archived");
     }
 }
